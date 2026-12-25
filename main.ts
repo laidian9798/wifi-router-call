@@ -145,6 +145,19 @@ function validate(line: string): void {
   if (line.indexOf("choose") > line.indexOf("chose")) {
     fail("choose must come before chose");
   }
+  // The comment above promises each form exactly once, but
+  // presence-plus-order alone would let a repeat slip through
+  // (a second "chose" would turn the verdict into a stutter).
+  // Count whole-word occurrences so duty and deed each get
+  // precisely one utterance.
+  const chooseCount = (line.match(/\bchoose\b/g) ?? []).length;
+  const choseCount = (line.match(/\bchose\b/g) ?? []).length;
+  if (chooseCount !== 1 || choseCount !== 1) {
+    fail(
+      `expected choose/chose exactly once each, ` +
+        `found choose=${chooseCount}, chose=${choseCount}`,
+    );
+  }
 
   // Word budget: thirteen words carry the whole trial —
   // evidence, duty, verdict. More would plead; fewer would
